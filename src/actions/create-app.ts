@@ -3,7 +3,7 @@
 import { getUser } from "@/auth/stack-auth";
 import { appsTable, appUsers } from "@/db/schema";
 import { db } from "@/db/schema";
-import { freestyle } from "@/lib/freestyle";
+import { cloudflare } from "@/lib/cloudflare";
 import { templates } from "@/lib/templates";
 import { memory, builderAgent } from "@/mastra/agents/builder";
 import { sendMessageWithStreaming } from "@/lib/internal/stream-manager";
@@ -26,28 +26,33 @@ export async function createApp({
   }
 
   console.time("git");
-  const repo = await freestyle.createGitRepository({
-    name: "Unnamed App",
+  // Create GitHub repository from template
+  const repo = await cloudflare.createGitRepository({
+    name: initialMessage || "Unnamed App",
     public: true,
     source: {
       type: "git",
       url: templates[templateId].repo,
     },
   });
-  await freestyle.grantGitPermission({
-    identityId: user.freestyleIdentity,
+
+  // Grant repository access (using GitHub username from user profile)
+  await cloudflare.grantGitPermission({
+    identityId: user.githubUsername || process.env.GITHUB_USERNAME!,
     repoId: repo.repoId,
     permission: "write",
   });
 
-  const token = await freestyle.createGitAccessToken({
-    identityId: user.freestyleIdentity,
+  // Create access token (GitHub token management)
+  const token = await cloudflare.createGitAccessToken({
+    identityId: user.githubUsername || process.env.GITHUB_USERNAME!,
   });
 
   console.timeEnd("git");
 
   console.time("dev server");
-  const { mcpEphemeralUrl, fs } = await freestyle.requestDevServer({
+  // Request Cloudflare development server with preview domain
+  const { mcpEphemeralUrl, fs } = await cloudflare.requestDevServer({
     repoId: repo.repoId,
   });
   console.timeEnd("dev server");
@@ -58,6 +63,9 @@ export async function createApp({
       .insert(appsTable)
       .values({
         gitRepo: repo.repoId,
+        githubRepoId: repo.repoId,
+        cloudflareProjectName: repo.name,
+        previewDomain: `${repo.name}.9gent.com`,
         name: initialMessage,
       })
       .returning();
@@ -68,9 +76,9 @@ export async function createApp({
         appId: appInsertion[0].id,
         userId: user.userId,
         permissions: "admin",
-        freestyleAccessToken: token.token,
-        freestyleAccessTokenId: token.id,
-        freestyleIdentity: user.freestyleIdentity,
+        githubAccessToken: token.token,
+        githubAccessTokenId: token.id,
+        githubUsername: user.githubUsername || process.env.GITHUB_USERNAME!,
       })
       .returning();
 

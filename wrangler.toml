@@ -1,0 +1,31 @@
+name = "adorable-9gent"
+compatibility_date = "2024-01-01"
+
+[env.production]
+name = "adorable-9gent"
+
+[env.staging]
+name = "adorable-9gent-staging"
+
+# Configuration for Cloudflare Pages
+# This file configures Wrangler for deploying the Adorable AI app builder
+# to Cloudflare Pages with subdomain management for user apps
+
+# Build configuration will be handled via CLI commands
+# wrangler pages deploy .next --project-name=adorable-9gent
+
+# Environment variables should be set via:
+# wrangler pages secret put VARIABLE_NAME --project-name=adorable-9gent
+
+# Required environment variables for production:
+# - CLOUDFLARE_API_TOKEN
+# - CLOUDFLARE_ZONE_ID  
+# - CLOUDFLARE_ACCOUNT_ID
+# - GITHUB_TOKEN
+# - GITHUB_USERNAME
+# - ROOT_DOMAIN (9gent.com)
+# - SUBDOMAIN_PATTERN (*.9gent.com)
+# - DATABASE_URL
+# - STACK_AUTH_SECRET_SERVER_KEY
+# - OPENAI_API_KEY
+# - ANTHROPIC_API_KEY

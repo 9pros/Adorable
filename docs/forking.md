@@ -2,7 +2,7 @@
 
 This documentation is for developers who want to work with the Adorable codebase. It's a good starting place to experiment with building your own AI-powered app builder.
 
-For additional context on building app builders with AI, see the [Freestyle guide on Building an App Builder](https://docs.freestyle.sh/guides/app-builder).
+This guide covers the essential components for building AI-powered app builders using modern deployment platforms.
 
 ## This is where the prompt goes
 
@@ -76,5 +76,11 @@ Required environment variables:
 - `DATABASE_URL` - PostgreSQL connection string
 - `REDIS_URL` - Redis connection string
 - `ANTHROPIC_API_KEY` - Claude API key
-- `FREESTYLE_API_KEY` - Freestyle platform key
+- `CLOUDFLARE_API_TOKEN` - Cloudflare API token
+- `CLOUDFLARE_ZONE_ID` - Cloudflare Zone ID for 9gent.com
+- `CLOUDFLARE_ACCOUNT_ID` - Cloudflare Account ID
+- `GITHUB_TOKEN` - GitHub personal access token
+- `GITHUB_USERNAME` - GitHub username
+- `ROOT_DOMAIN` - Set to 9gent.com
+- `SUBDOMAIN_PATTERN` - Set to *.9gent.com
 - Stack Auth variables (see README.md)

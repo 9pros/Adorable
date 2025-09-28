@@ -3,7 +3,7 @@
 import { getUser } from "@/auth/stack-auth";
 import { appDeployments, appsTable, appUsers } from "@/db/schema";
 import { db } from "@/db/schema";
-import { freestyle } from "@/lib/freestyle";
+import { cloudflare } from "@/lib/cloudflare";
 import { eq, sql } from "drizzle-orm";
 import {
   adjectives,
@@ -46,10 +46,6 @@ export async function publishApp({ appId }: { appId: string }) {
     throw new Error("User does not have permission to publish this app");
   }
 
-  if (!process.env.PREVIEW_DOMAIN) {
-    throw new Error("Preview domain is not configured");
-  }
-
   let previewDomain = app.app.previewDomain;
   if (app.app.previewDomain === null) {
     const domainPrefix = uniqueNamesGenerator({
@@ -57,7 +53,7 @@ export async function publishApp({ appId }: { appId: string }) {
       separator: "",
       length: 2,
     });
-    const domain = `${domainPrefix}.${process.env.PREVIEW_DOMAIN}`;
+    const domain = `${domainPrefix}.9gent.com`;
 
     console.log("Generated domain:", domain);
 
@@ -74,28 +70,34 @@ export async function publishApp({ appId }: { appId: string }) {
     throw new Error("Preview domain is not set. This should not happen.");
   }
 
-  const deployment = await freestyle.deployWeb(
-    {
-      kind: "git",
-      url: `https://git.freestyle.sh/${app.app.gitRepo}`,
-    },
-    {
-      build: true,
-      domains: [previewDomain],
-    }
-  );
+  try {
+    // Deploy to Cloudflare Pages using the new service
+    const deploymentResult = await cloudflare.deployToCloudflarePages({
+      projectName: app.app.cloudflareProjectName || app.app.id,
+      githubRepoId: app.app.githubRepoId!,
+      subdomain: previewDomain.replace('.9gent.com', ''),
+    });
 
-  if (deployment.message) {
-    console.error("Deployment failed:", deployment.message);
-    throw new Error(`Deployment failed`);
+    // Insert deployment record
+    await db.insert(appDeployments).values({
+      appId: app.app.id,
+      deploymentId: deploymentResult.deploymentId,
+      createdAt: new Date(),
+      commit: "latest",
+    });
+
+    console.log("Deployment successful:", {
+      deploymentId: deploymentResult.deploymentId,
+      domain: previewDomain,
+    });
+
+    return {
+      success: true,
+      domain: `https://${previewDomain}`,
+      deploymentId: deploymentResult.deploymentId,
+    };
+  } catch (error) {
+    console.error("Deployment failed:", error);
+    throw new Error(`Failed to deploy application: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
-
-  db.insert(appDeployments).values({
-    appId: app.app.id,
-    deploymentId: deployment.deploymentId,
-    createdAt: new Date(),
-    commit: "latest",
-  });
-
-  return true;
 }

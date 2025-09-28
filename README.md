@@ -6,7 +6,7 @@
 
 Open-source version of **Lovable** - an AI agent that can make websites and apps through a chat interface.
 
-For guidance on building app builders with AI, see the [Freestyle guide on Building an App Builder](https://docs.freestyle.sh/guides/app-builder).
+Adorable is powered by Cloudflare Pages for deployment and GitHub for version control, providing a scalable platform for AI-generated applications.
 
 ## Features
 
@@ -23,7 +23,8 @@ For guidance on building app builders with AI, see the [Freestyle guide on Build
 - PostgreSQL database ([Neon](https://neon.tech) is easy and has a good free tier)
 - Redis (for caching and session management)
 - Anthropic API key
-- Freestyle API key
+- Cloudflare API token
+- GitHub access token
 - Morph API key (optional)
 
 ### Installation
@@ -41,9 +42,9 @@ For guidance on building app builders with AI, see the [Freestyle guide on Build
    npm install
    ```
 
-3. Get a Freestyle API key
+3. Set up API keys
 
-   Head to [our API keys page](https://admin.freestyle.sh/dashboard/api-tokens) to get yours. We're totally free to use right now!
+   You'll need to get API tokens from Cloudflare and GitHub for deployment functionality.
 
 4. Set up environment variables:
    Create a `.env` file in the root directory with the following variables:
@@ -55,8 +56,18 @@ For guidance on building app builders with AI, see the [Freestyle guide on Build
    # Anthropic API
    ANTHROPIC_API_KEY=your_anthropic_api_key
 
-   # Freestyle API
-   FREESTYLE_API_KEY=your_freestyle_api_key
+   # Cloudflare API
+   CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+   CLOUDFLARE_ZONE_ID=your_zone_id
+   CLOUDFLARE_ACCOUNT_ID=your_account_id
+
+   # GitHub API
+   GITHUB_TOKEN=your_github_personal_access_token
+   GITHUB_USERNAME=your_github_username
+
+   # Domain Configuration
+   ROOT_DOMAIN=9gent.com
+   SUBDOMAIN_PATTERN=*.9gent.com
    ```
 
 5. Initialize the database:
@@ -93,15 +104,17 @@ NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY=<your-publishable-client-key>
 STACK_SECRET_SERVER_KEY=<your-secret-server-key>
 ```
 
-7. Add a Preview Domain (optional)
+7. Configure Cloudflare Domain
 
-Go to the [Freestyle dashboard](https://admin.freestyle.sh/dashboard/domains) and verify a new domain. Then follow the [DNS Instructions](https://docs.freestyle.sh/web/deploy-to-custom-domain) to point your domain to Freestyle.
+Ensure your 9gent.com domain is configured in Cloudflare:
 
-Finally, add the following environment variable to your `.env` file:
+1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com)
+2. Add your domain (9gent.com) if not already added
+3. Update your domain's nameservers to Cloudflare's nameservers
+4. Get your Zone ID from the domain overview page
+5. Get your Account ID from any Cloudflare page sidebar
 
-```env
-PREVIEW_DOMAIN=<your-domain> # formatted like adorable.app
-```
+The system will automatically create subdomains on *.9gent.com for published apps.
 
 8. Add Morph for Fast Apply (optional)
 
@@ -127,15 +140,16 @@ This automatically enables the Morph fast edit tool which provides faster code m
 
 ## Deployment
 
-For production deployment:
+For production deployment to Cloudflare Pages:
 
 ```bash
 npm run build
-npm run start
 ```
 
-Or use the included deployment script:
+The app will be automatically deployed to Cloudflare Pages when you publish apps through the interface. User-generated applications will be available on subdomains of 9gent.com (e.g., `myapp.9gent.com`).
+
+For manual deployment of the main application to 9gent.com:
 
 ```bash
-./deploy.sh
+npx wrangler pages deploy out --project-name=adorable-main
 ```
